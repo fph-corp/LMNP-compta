@@ -45,7 +45,7 @@
       "requireLiteralLeadingDot": false
     },
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM2OTRDNUY3NEFDOThCMEQKUldRTmk4bEs5OFdVeG0vTTdoZ1BjR3VSWWx4RnlHajhYVi9MVzNXdlNtRXBUdHhHMjJLb0R0VWUK",
       "endpoints": [
         "https://github.com/fph-corp/LMNP-compta/releases/latest/download/latest.json"
       ],
