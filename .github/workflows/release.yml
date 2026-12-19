@@ -1,0 +1,67 @@
+name: "Release Desktop (LMNP Studio)"
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  publish-tauri:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: "windows-latest"
+            args: ""
+          - platform: "macos-latest"
+            args: "--target aarch64-apple-darwin"
+          - platform: "ubuntu-22.04"
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installation de Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
+
+      - name: Dépendances système Linux
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Installation des dépendances npm
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Génération des icônes Tauri si absentes
+        shell: bash
+        run: |
+          if [ ! -f "src-tauri/icons/icon.ico" ] && [ -f "app-icon.png" ]; then
+            npx --no-install tauri icon app-icon.png || npx @tauri-apps/cli icon app-icon.png
+          fi
+
+      - name: Compilation, signature et publication GitHub Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "LMNP Studio v__VERSION__"
+          releaseBody: "Mise à jour de LMNP Studio. L’application installée détecte automatiquement cette version et propose le téléchargement après votre validation."
+          releaseDraft: false
+          prerelease: false
+          args: --config src-tauri/tauri.release.conf.json ${{ matrix.args }}

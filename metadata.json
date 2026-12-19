@@ -1,0 +1,6 @@
+{
+  "name": "LMNP Studio",
+  "description": "Application desktop 100 % locale de comptabilité LMNP au régime réel simplifié (BIC, DGFiP, export FEC, amortissements art. 39 C et guide de saisie EFI impots.gouv.fr).",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
